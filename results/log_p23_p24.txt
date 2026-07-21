@@ -1,0 +1,25 @@
+==========================================================================
+P2.3 -- CONVERGENCIA DE MALLA, CONFIG. DE CIERRE (D=50, 100x414, D+agua)
+==========================================================================
+  ne  flecha(mm)       d%  sigma(MPa)       d%   lambda       d%
+   2      51.162   -0.965      69.816    0.581   5.4062    0.457
+   4      51.162   -0.965      69.608    0.281   5.3843    0.051
+   8      51.162   -0.965      69.504    0.131   5.3821    0.009
+  16      51.554   -0.206      69.452    0.056   5.3817    0.002
+  32      51.630   -0.060      69.426    0.019   5.3816    0.000
+  64      51.661    0.000      69.413    0.000   5.3816    0.000
+
+(d% = variacion relativa frente a la malla mas fina ne=64)
+ne=16 (malla de produccion) vs ne=64: flecha -0.206% | sigma +0.056% | lambda +0.002%
+CSV: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\resultados\p23_convergencia_malla.csv
+
+==========================================================================
+P2.4 -- FORMAS MODALES DE PANDEO (3 primeros modos, 2 configuraciones)
+==========================================================================
+  Closure design
+$D$=50 m, 100$\times$414 mm: lambda_1(core)=5.3816  lambda_1(modos)=5.3816  diff=0.00e+00 OK
+  Very shallow control
+$f$=2 m, 120$\times$200 mm: lambda_1(core)=0.4864  lambda_1(modos)=0.4864  diff=0.00e+00 OK
+  Figura: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\figuras\15_buckling_modes.png
+
+FIN.

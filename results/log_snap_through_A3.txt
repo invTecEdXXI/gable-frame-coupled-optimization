@@ -1,0 +1,55 @@
+==============================================================================
+FRENTE A3 - TRAYECTORIA DE EQUILIBRIO NO LINEAL (SNAP-THROUGH)
+==============================================================================
+
+[Config. segura FS>=3, D=50 m (OE4)] D=50.0 m, alpha=15.5 deg, lambda_cr(lineal)=3.002, objetivo no lineal=3.903
+    lambda= 0.0488  iter= 3  eigmin(Kt)= 3.1251e+04
+    lambda= 0.1122  iter= 4  eigmin(Kt)= 3.0594e+04
+    lambda= 0.1946  iter= 4  eigmin(Kt)= 2.9737e+04
+    lambda= 0.3018  iter= 4  eigmin(Kt)= 2.8623e+04
+    lambda= 0.4411  iter= 4  eigmin(Kt)= 2.7169e+04
+    lambda= 0.6223  iter= 4  eigmin(Kt)= 2.5273e+04
+    lambda= 0.8577  iter= 4  eigmin(Kt)= 2.2795e+04
+    lambda= 1.1638  iter= 5  eigmin(Kt)= 1.9548e+04
+    lambda= 1.5541  iter= 5  eigmin(Kt)= 1.5357e+04
+    lambda= 1.9444  iter= 5  eigmin(Kt)= 1.1091e+04
+    lambda= 2.3346  iter= 5  eigmin(Kt)= 6.7210e+03
+    lambda= 2.7249  iter= 5  eigmin(Kt)= 2.1932e+03
+    lambda= 3.1151  iter= 6  eigmin(Kt)=-2.5927e+03
+    lambda= 3.5054  iter= 6  eigmin(Kt)=-7.8884e+03
+    lambda= 3.8957  iter= 8  eigmin(Kt)=-1.4935e+04
+    lambda= 3.9026  iter= 4  eigmin(Kt)=-1.5121e+04
+    Chequeo a carga pequenia (lambda=0.0488): flecha no lineal=3.1041 mm vs. lineal escalada=3.0801 mm (diff 0.78%)
+    -> BIFURCACION no lineal (cruce eigmin(Kt)=0, interpolado) en lambda_bif=2.907  vs. lambda_cr LINEAL=3.002 (-3.2%).
+       El pandeo LINEAL es ligeramente OPTIMISTA (bifurcacion no lineal antes); la diferencia debe absorberla el margen de FS.
+       Mas alla de lambda_bif, la rama simetrica persiste como solucion matematica pero INESTABLE (eigmin(Kt)<0): es bifurcacion, no snap-through/punto limite.
+
+[Control cualitativo: peralte bajo f=2 m (ya inestable en lineal)] D=50.0 m, alpha=5.6 deg, lambda_cr(lineal)=0.490, objetivo no lineal=0.637
+    lambda= 0.0080  iter= 3  eigmin(Kt)= 7.3786e+03
+    lambda= 0.0183  iter= 4  eigmin(Kt)= 7.2229e+03
+    lambda= 0.0318  iter= 4  eigmin(Kt)= 7.0202e+03
+    lambda= 0.0493  iter= 4  eigmin(Kt)= 6.7559e+03
+    lambda= 0.0720  iter= 4  eigmin(Kt)= 6.4109e+03
+    lambda= 0.1016  iter= 4  eigmin(Kt)= 5.9600e+03
+    lambda= 0.1400  iter= 4  eigmin(Kt)= 5.3690e+03
+    lambda= 0.1900  iter= 5  eigmin(Kt)= 4.5906e+03
+    lambda= 0.2537  iter= 5  eigmin(Kt)= 3.5758e+03
+    lambda= 0.3174  iter= 5  eigmin(Kt)= 2.5239e+03
+    lambda= 0.3811  iter= 5  eigmin(Kt)= 1.4096e+03
+    lambda= 0.4448  iter= 6  eigmin(Kt)= 1.7113e+02
+    lambda= 0.5085  iter= 7  eigmin(Kt)=-1.4790e+03
+    lambda= 0.5403  iter=20  eigmin(Kt)= 1.1801e+04
+    lambda= 0.5817  iter= 4  eigmin(Kt)= 1.2410e+04
+    lambda= 0.6355  iter= 4  eigmin(Kt)= 1.3200e+04
+    lambda= 0.6370  iter= 3  eigmin(Kt)= 1.3221e+04
+    Chequeo a carga pequenia (lambda=0.0080): flecha no lineal=2.2227 mm vs. lineal escalada=2.2036 mm (diff 0.87%)
+    -> BIFURCACION no lineal (cruce eigmin(Kt)=0, interpolado) en lambda_bif=0.453  vs. lambda_cr LINEAL=0.490 (-7.6%).
+       El pandeo LINEAL es ligeramente OPTIMISTA (bifurcacion no lineal antes); la diferencia debe absorberla el margen de FS.
+       Mas alla de lambda_bif, la rama simetrica persiste como solucion matematica pero INESTABLE (eigmin(Kt)<0): es bifurcacion, no snap-through/punto limite.
+
+FIN.
+
+=== Verificacion de sensibilidad de malla (config. segura, ne=16 vs ne=10) ===
+[Config. segura FS>=3, D=50 m (OE4) -- malla fina ne=16] D=50.0 m, alpha=15.5 deg, lambda_cr(lineal)=3.002, objetivo no lineal=3.903
+    -> BIFURCACION no lineal (cruce eigmin(Kt)=0, interpolado) en lambda_bif=2.898  vs. lambda_cr LINEAL=3.002 (-3.5%).
+       Mas alla de lambda_bif, la rama simetrica persiste como solucion matematica pero INESTABLE (eigmin(Kt)<0): es bifurcacion, no snap-through/punto limite.

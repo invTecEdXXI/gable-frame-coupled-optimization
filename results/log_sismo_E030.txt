@@ -1,0 +1,31 @@
+==========================================================================
+FRENTE A2 - CARGA SISMICA E.030 SOBRE LA CONFIGURACION SEGURA (D=50 m)
+==========================================================================
+
+Peso permanente participante (autopeso+cobertura) W = 215.8 kN
+Periodo fundamental (Rayleigh, rigidez lateral propia) T = 0.281 s
+
+Referencia (gravitatoria+agua, ya reportada en OE4):
+    sigma = 83.36 MPa (FS=3.00)   lambda_cr = 3.002   (log_diseno_FS3_D50.txt)
+
+--------------------------------------------------------------------------
+ Zona     Z  Perfil     S      C    R  k=ZUCS/R  sigma(MPa)  FS_sigma  lambda_cr  GOBIERNA?
+--------------------------------------------------------------------------
+   Z2  0.25      S1  1.00  2.500    3    0.2083       83.54      2.99      4.367         SI
+   Z2  0.25      S1  1.00  2.500    4    0.1562       81.45      3.07      4.369         no
+   Z2  0.25      S2  1.20  2.500    3    0.2500       85.22      2.93      4.365         SI
+   Z2  0.25      S2  1.20  2.500    4    0.1875       82.71      3.02      4.368         no
+   Z3  0.35      S1  1.00  2.500    3    0.2917       86.90      2.88      4.363         SI
+   Z3  0.35      S1  1.00  2.500    4    0.2188       83.96      2.98      4.367         SI
+   Z3  0.35      S2  1.15  2.500    3    0.3354       88.66      2.82      4.360         SI
+   Z3  0.35      S2  1.15  2.500    4    0.2516       85.28      2.93      4.365         SI
+   Z4  0.45      S1  1.00  2.500    3    0.3750       90.26      2.77      4.357         SI
+   Z4  0.45      S1  1.00  2.500    4    0.2812       86.48      2.89      4.364         SI
+   Z4  0.45      S2  1.05  2.500    3    0.3938       91.01      2.75      4.355         SI
+   Z4  0.45      S2  1.05  2.500    4    0.2953       87.04      2.87      4.363         SI
+--------------------------------------------------------------------------
+
+Casos evaluados: 12.  Casos donde el sismo GOBIERNA (supera la combinacion gravitatoria+agua): 10.
+-> Peor caso: zona Z4, perfil S2, R=3, k=0.3938: sigma=91.01 MPa, lambda_cr=4.355
+
+FIN.

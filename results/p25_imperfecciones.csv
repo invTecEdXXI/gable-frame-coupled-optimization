@@ -1,0 +1,5 @@
+caso,e0_mm,lam_crit,knockdown,naturaleza
+perfect geometry,0.0,5.193,0.9648,bifurcation (A3)
+e_0=L_f/2000,10.6,5.329,0.9902,eigmin crossing
+e_0=L_f/1000,21.2,5.369,0.9975,eigmin crossing
+e_0=L_f/500,42.4,4.866,0.9041,"limit point (refined, P2.5b)"

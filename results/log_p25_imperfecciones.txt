@@ -1,0 +1,15 @@
+==========================================================================
+P2.5 -- IMPERFECCIONES GEOMETRICAS MODO-1, CONFIG. DE CIERRE (D+agua)
+==========================================================================
+Lf (faldon) = 21.18 m; amplitudes: 0, Lf/2000=10.6 mm, Lf/1000=21.2 mm, Lf/500=42.4 mm  (malla ne=10)
+  e0=perfecta (ref. A3) (   0.0 mm): lambda_lim=5.193  (= 0.9648 x lambda_lineal 5.382)
+  e0=         Lf/2000 (  10.6 mm): lambda_lim=5.329  (= 0.9902 x lambda_lineal 5.382)
+  e0=         Lf/1000 (  21.2 mm): lambda_lim=5.369  (= 0.9975 x lambda_lineal 5.382)
+  e0=          Lf/500 (  42.4 mm): SIN punto critico hasta 1.25 x lambda_lineal = 6.727 (trayectoria estable: la imperfeccion suaviza la bifurcacion)
+
+  knockdown minimo observado = 0.9648 (caso de geometria PERFECTA; las trayectorias imperfectas cruzan MAS ARRIBA o no cruzan: bifurcacion SUPERCRITICA, post-pandeo estable)
+  factor de conocimiento del cierre 0.95 -> CUBRE la geometria perfecta y todas las imperfecciones ensayadas
+  CSVs: p25_imperfecciones.csv, p25_trayectorias.csv
+  Figura: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\figuras\16_imperfection_sensitivity.png
+
+FIN.

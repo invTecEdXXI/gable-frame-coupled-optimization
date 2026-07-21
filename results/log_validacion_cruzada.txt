@@ -1,0 +1,18 @@
+========================================================================
+VALIDACION CRUZADA CON SOLVER FE INDEPENDIENTE (Pynite)  -  A1
+========================================================================
+
+[1] Viga biapoyada L=10 m, seccion 0.20x0.05 (Pynite vs analitico):
+    flecha : Pynite=91.96875 mm  exacta=91.96875 mm  err=2.95e-12
+    M_max  : Pynite=3678.750 N.m      exacta=3678.750 N.m      err=4.08e-12
+
+[2] Pandeo de Euler (columna biarticulada L=5 m, 0.10x0.10):
+    Pcr Pynite = 657974.2 N   Euler = 657973.6 N   err=8.44e-07
+
+[3] Configuracion segura FS>=3, D=50 m (OE4): propio vs Pynite
+    cargas   : q_incl_v=4192.6 N/m   q_cent_v=10078.6 N/m
+    flecha   : propio=63.72 mm    Pynite=63.72 mm   diff=0.00%
+    sigma_max: propio=83.36 MPa  Pynite=83.33 MPa   diff=0.04%
+    lambda_cr: propio=3.002         Pynite=3.002          diff=0.00%
+
+FIN.

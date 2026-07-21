@@ -1,0 +1,26 @@
+==============================================================================
+FRENTE A4 - LTB (AISC 360 F11) + INTERACCION H1 SOBRE LA CONFIG. SEGURA
+==============================================================================
+
+Seccion 100x361 mm.  Lb (separacion de correas, supuesto) = 1.5 m  [s (ancho tributario entre porticos) = 12.0 m, NO es Lb]
+Sx=2172.02 cm3->2172016.7 mm3(x1e3)  My=543.00 kN.m  Mp=814.51 kN.m
+Parametro Lb*d/t^2 = 54.1   (limites F11: 0.08E/Fy=64 ; 1.9E/Fy=1520)
+Caso F11: no aplica LTB (Lb*d/t^2 <= 0.08E/Fy): gobierna fluencia
+Mn (con LTB) = 814.51 kN.m   (= 100.0% de Mp; reduccion por LTB = 0.0%)
+
+------------------------------------------------------------------------------
+                         Combinacion     N(kN)   M(kN.m)  sigma(MPa)  lam_cr   Pr/Pc   Mr/Mc   U(H1)   OK?
+------------------------------------------------------------------------------
+                D+agua (OE4, lineal)    -380.7    158.16       83.36   3.002   0.999   0.583   1.517    NO
+  D+agua (OE4, bifurc. no lineal A3)    -380.7    158.16       83.36   2.900   1.034   0.583   1.552    NO
+       D+E (A2, peor caso Z4/S2/R=3)    -241.1    183.18       91.01   4.355   0.689   0.675   1.289    NO
+------------------------------------------------------------------------------
+
+Peor caso de interaccion H1: D+agua (OE4, bifurc. no lineal A3) -> U=1.552 (H1-1a) > 1.0: NO CUMPLE
+
+Diagnostico (D+agua (OE4, lineal)):
+    H1 SIN reduccion por LTB (Mn=Mp=814.5 kN.m): U=1.517
+    H1 CON reduccion por LTB (Mn=814.5 kN.m):    U=1.517
+    -> La interaccion H1 por si sola (aun sin LTB) ya supera 1.0: el criterio sigma<=sigma_adm y lambda_cr>=FS por separado, usados en OE4, no equivale a la interaccion acoplada de AISC H1. La reduccion adicional por LTB (0.0%) agrava el incumplimiento pero no es la causa principal.
+
+FIN.

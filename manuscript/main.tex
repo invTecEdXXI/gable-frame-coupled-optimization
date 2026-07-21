@@ -1,0 +1,501 @@
+% Manuscript for Structures (Elsevier) — first submission, free format (elsarticle preprint).
+% Compile: pdflatex main && biber main && pdflatex main && pdflatex main
+\documentclass[preprint,12pt,nonatbib]{elsarticle}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+% Bibliography: single self-contained file for journal submission. references.bib
+% holds ONLY the cited entries, exported from the project's curated .bib pool
+% (biber --output-format=bibtex) and already free of internal fields (note/issn/url
+% except where the locator is the URL itself, e.g. the press source).
+\usepackage[backend=biber,style=numeric-comp,sorting=none,maxbibnames=6]{biblatex}
+\addbibresource{references.bib}
+
+\journal{Structures}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Coupled axial--flexural interaction as the governing constraint in span optimization of shallow steel gable frames}
+
+\author[unprg]{Diana M. Castro-C\'ardenas}
+\author[unprg]{Segundo F. Segura-Altamirano\corref{cor1}}
+\ead{sseguraal@unprg.edu.pe}
+\author[unprg]{Dolores S\'anchez-Garc\'ia}
+\author[unprg]{Walter Arriaga-Delgado}
+
+\cortext[cor1]{Corresponding author.}
+\affiliation[unprg]{organization={Faculty of Physical and Mathematical Sciences, Universidad Nacional Pedro Ruiz Gallo},
+            city={Lambayeque},
+            postcode={14013},
+            country={Peru}}
+
+\begin{abstract}
+Shallow steel gable frames with horizontally restrained supports develop arch action: the geometry that reduces bending also generates axial compression, so strength and stability demands are physically coupled. This study asks whether span optimization based on separate stress and eigenvalue-buckling constraints can produce designs that violate the coupled axial--flexural interaction limit, and quantifies the consequences. A verified $C^1$ finite-element frame model (cross-validated against an independent solver to 0.04\%), a corotational nonlinear solver, a code-based seismic load model, and a hybrid global--local optimizer (differential evolution with sequential quadratic programming refinement) are combined to optimize three-segment gable frames for target spans of 30--70 m under two formulations: one with independent stress, buckling, ponding, and deflection constraints, and one that adds the AISC 360 H1 interaction index under gravity--water and seismic combinations. Across all spans, the separately optimized frames violate the interaction limit (utilization index $U=1.36$--$1.54$), and enforcing the coupled constraint increases the steel weight by 13--20\%, with the penalty decreasing as the span grows. A design-domain map reveals a wide band of section depths that is feasible by every independent check but prohibited by the interaction index, and the separately optimized frame falls inside it. The coupled optimum is robust to optimizer initialization (10 seeds, 0.03\% weight spread), its 0.95 linear-to-nonlinear buckling knockdown is verified for mode-1 imperfections up to the $L/1000$ erection tolerance, and its qualitative conclusions are invariant under ASD and LRFD re-evaluation. Quantitative design recommendations are derived, including a minimum rise-to-span ratio and the need to include purlin spacing inside the coupled constraint set.
+\end{abstract}
+
+\begin{keyword}
+steel gable frame \sep span optimization \sep axial--flexural interaction \sep arch action \sep buckling \sep geometric imperfections
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+\label{sec:intro}
+
+Long-span lightweight steel roofs are widely used when large column-free floor areas are required and the self-weight of the roof system must remain small. In gable (two-slope) configurations supported at the perimeter, horizontal restraint at the bases activates arch action: part of the bending response is converted into axial compression, and the roof geometry --- in particular the rise --- becomes a primary structural variable rather than an architectural slope parameter. For a uniformly loaded arch-like system of span $D$ and rise $f$, the horizontal thrust grows as $H \approx qD^2/(8f)$, so a shallow rise simultaneously increases compression in the inclined members and reduces the margin against instability. Recent roof failures have kept this typology under scrutiny: the collapse of a shopping-mall roof in Trujillo, Peru (February 2025), attributed by experts to rainwater accumulation on a lightweight steel roof, caused six deaths and dozens of injuries \cite{rppTragediaTrujillo2025}, and forensic investigations of lightweight steel roofs collapsed under accumulated snow or rain repeatedly identify the same ingredients: climatic load accumulation (including rain-on-snow and ponding), stability-governed failure mechanisms, and construction deviations such as omitted bracing \cite{wierzbickiStructuralFailuresMonitoring2013,martinCollapseTwoSteel2018,briassoulisAnalysisCollapseGreenhouse2016}. These events motivate design methodologies in which stability, ponding, and load coupling are treated as first-class constraints.
+
+Modern design workflows for such roofs increasingly rely on numerical optimization: a geometry and a section are sought that minimize weight (or maximize span) subject to code-based checks. In practice, those checks are often applied \emph{independently} --- a stress check, an eigenvalue-buckling check with a target safety factor, a ponding index, a deflection limit --- while the axial--flexural interaction equations of design codes (e.g., AISC 360 H1 \cite{aiscSpecificationStructuralSteel2016}) are left as a member-level post-check. This paper examines a consequence of that practice which, to the authors' knowledge, has not been quantified for this typology: \emph{when the optimizer is allowed to drive each independent constraint to its limit, the resulting design can violate the interaction equation by a wide margin, because interaction demands joint reserve that no individual check enforces}. The effect is structural, not numerical: at an optimum where the buckling constraint is active ($\lambda_{cr}=FS$), the interaction index becomes $U = 1 + \tfrac{8}{9}\,M_r/M_c > 1$ for any non-zero bending, so the violation is guaranteed by algebra whenever the member also carries moment.
+
+The numerical vehicle of this study is a planar three-segment gable frame model built on $C^1$ spline-based finite elements. B-spline and isogeometric beam formulations provide natural $C^1$ approximations for Euler--Bernoulli bending \cite{hughesIsogeometricAnalysis2005,cottrellIsogeometricAnalysis2009,kolmanBsplineBasedFinite2017}, and have been applied to dynamic and geometrically nonlinear beams \cite{voDynamicMultipatchIsogeometric2020,voGeometricallyNonlinearMultipatch2021,tranGeometricallyNonlinearEuler2020}, curved and geometrically exact formulations \cite{renGeometricallyExactBeamSE32025,huuduongPlanarCurvedEulerBernoulli2026,duongTimoshenkoEhrenfestPlanarBeam2025,khanehmasjediIsogeometricCollocation2025,ferriExplicitHighorderIsogeometric2026,jangraviLargeDeflectionTwisted2026}, planar frames \cite{stempinBsplineSpacefractional2026}, and buckling of curved members \cite{tangIsogeometricBucklingCurved2026}. For the cubic case used productively here, the $C^1$ B-spline basis is equivalent to the Hermite beam element through B\'ezier extraction \cite{provatidisEquivalenceCubicBsplines2025}. A second relevant body of work concerns the nonlinear stability of shallow arches, where snap-through and imperfection sensitivity dominate at small scales \cite{sahmaniIsogeometricFiniteElement2026,sahmaniUnifiedNonlocalSurface2025}, and the seismic behavior and optimization of long-span arch structures \cite{shiSeismicOptimizationArch2026}. A third body addresses optimization of steel members and systems with metaheuristics \cite{mikulskiOptimalModellingSteel2019,zamaniEnhancedMemorybasedMetaheuristic2026,maoElasticBoundarySubmodeling2026}, including recent performance-based frameworks that bring geometric imperfections and material nonlinearity inside the optimization loop \cite{tuncaPerformancebasedDesignOptimization2026}. None of these studies, however, addresses whether independent strength and stability constraints are a sufficient basis for span optimization of arch-acting frames --- the systems-level question treated here.
+
+The contributions of this paper are:
+\begin{itemize}
+\item a dual-formulation optimization study over target spans $D=30$--$70$ m showing that separately constrained optima violate the AISC H1 interaction index in every case ($U=1.36$--$1.54$), and that enforcing the coupled constraint costs 13--20\% additional steel, with the penalty decreasing with span;
+\item a design-domain map in the (roof angle, section depth) plane revealing a wide ``trap band'' --- feasible by every independent check, prohibited by interaction --- in which the separately optimized design falls;
+\item verification at every level of the chain: analytical benchmarks ($10^{-7}$--$10^{-12}$ relative error), independent cross-validation (0.00--0.04\%), mesh convergence, multi-start robustness (0.03\% weight spread over 10 seeds), corotational nonlinear buckling, and mode-1 geometric imperfection sensitivity up to twice the erection tolerance;
+\item an anchoring of the global safety-factor framework to code practice: the qualitative conclusion is invariant under ASD and LRFD re-evaluation, and a practical warning is derived for coupled optimization near code-minimum levels;
+\item quantitative design recommendations, including a minimum rise-to-span ratio ($f/D \gtrsim 0.155$ for the reference span) and the inclusion of purlin spacing inside the coupled constraint set.
+\end{itemize}
+
+The paper is organized as follows. Section~\ref{sec:model} presents the numerical model, the design indices, and the verification chain. Section~\ref{sec:parametric} presents parametric evidence of the gap between independent stability approval and interaction compliance. Section~\ref{sec:optimization} defines the two optimization formulations. Section~\ref{sec:results} reports the results, Section~\ref{sec:recommendations} condenses them into design recommendations, Section~\ref{sec:limitations} states the limitations, and Section~\ref{sec:conclusions} concludes.
+
+\section{Numerical model, design indices, and verification}
+\label{sec:model}
+
+\subsection{Frame model}
+\label{subsec:frame}
+
+The roof is represented by a symmetric planar three-segment gable frame: two inclined members of length $L$ at angle $\alpha$ and a central horizontal segment of length $L_1$ (Fig.~\ref{fig:geometry}). The span between supports and the rise are
+\begin{equation}
+D = 2L\cos\alpha + L_1, \qquad f = L\sin\alpha .
+\label{eq:geometry}
+\end{equation}
+The frame is one radial slice of a perimeter-supported roof; each slice carries a tributary width $s$. Members have a solid rectangular section $b\times h$ of structural steel with $E=200$ GPa, $\sigma_y=250$ MPa, and $\rho=7850$ kg/m$^3$. Joints are rigid at the member intersections; the bases are pinned with horizontal restraint, which activates arch action,
+\begin{equation}
+H \approx \frac{qD^2}{8f}, \qquad
+N \approx \frac{H}{\cos\alpha},
+\label{eq:thrust}
+\end{equation}
+so that a shallow rise directly increases the axial compression $N$ in the inclined members.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/01_geometria.png}
+\caption{Three-segment gable frame: span $D=2L\cos\alpha+L_1$, rise $f=L\sin\alpha$, pinned supports with horizontal restraint, uniformly distributed gravity load (covering plus self-weight; the load value shown is illustrative).}
+\label{fig:geometry}
+\end{figure}
+
+Each member is modeled with Euler--Bernoulli kinematics. The bending weak form contains second derivatives, which motivates a $C^1$ approximation built with cubic B-splines through the Cox--de Boor recursion \cite{pieglNURBSBook1997,hughesIsogeometricAnalysis2005}. For the frame computations, the $C^1$ cubic basis is equivalent to the cubic Hermite representation via B\'ezier extraction, consistent with the formal equivalence established in \cite{provatidisEquivalenceCubicBsplines2025}; higher-degree B-splines were used only in convergence checks against the exact quartic deflection of a simply supported beam. The solver uses three degrees of freedom per node, combines axial and bending stiffness in global coordinates, and assembles the geometric stiffness $\mathbf{K}_g$ from the axial forces of the reference load state. Linear stability is evaluated from the generalized eigenvalue problem
+\begin{equation}
+\left(\mathbf{K}+\lambda\,\mathbf{K}_g\right)\boldsymbol{\phi}=\mathbf{0},
+\label{eq:buckling}
+\end{equation}
+whose smallest positive eigenvalue $\lambda_{cr}$ multiplies the reference load to the linear instability condition \cite{timoshenkoTheoryElasticStability1961}.
+
+\subsection{Loads and design indices}
+\label{subsec:loads}
+
+The load model comprises member self-weight, a lightweight covering of 12 kg/m$^2$ (corrugated sheet plus purlins) distributed over the tributary width, an accumulated-rainwater load of depth $h_w$ on the central segment (the ponding-critical region), wind suction on the roof as a stabilizing/destabilizing check, and a pseudo-static seismic load described below. The design indices are:
+\begin{equation}
+\sigma_{\max}=\frac{|N|}{A}+\frac{|M|\,c}{I}\le\sigma_{\mathrm{adm}}=\frac{\sigma_y}{FS},
+\qquad
+C_p=\frac{\gamma_w\, s\, L_1^4}{\pi^4 EI}\le \frac{1}{FS},
+\qquad
+\delta \le \frac{D}{400},
+\label{eq:indices}
+\end{equation}
+with a global target safety factor $FS=3$ adopted for the baseline study (its relation to ASD/LRFD levels is quantified in Section~\ref{subsec:asdlrfd}), $\gamma_w$ the unit weight of water, and $C_p$ a ponding-amplification index of the AISC Appendix~2 type for the water-loaded central segment.
+
+Because the inclined members carry compression and bending simultaneously, an interaction index based on AISC 360 H1.1 \cite{aiscSpecificationStructuralSteel2016} is used:
+\begin{equation}
+U=\frac{P_r}{P_c}+\frac{8}{9}\frac{M_r}{M_c}\le 1.0
+\qquad \left(\frac{P_r}{P_c}\ge 0.2\right),
+\label{eq:h1}
+\end{equation}
+where the nominal flexural capacity $M_n$ is screened for lateral--torsional buckling (LTB) with AISC 360 Section F11 (solid rectangular bars) using the unbraced length $L_b$ equal to the purlin spacing along the slope (baseline $L_b=1.5$ m, typical of lightweight corrugated covering; the sensitivity to $L_b$ is quantified in Section~\ref{subsec:lb}). In the global-$FS$ framework the ratios are evaluated as
+\begin{equation}
+\frac{P_r}{P_c}\equiv\frac{FS}{\lambda_{cr}},
+\qquad
+\frac{M_r}{M_c}\equiv\frac{M\,FS}{M_n},
+\label{eq:h1sub}
+\end{equation}
+a declared methodological substitution that keeps a single safety level across all indices; Section~\ref{subsec:asdlrfd} re-evaluates the key results with the actual ASD and LRFD factors and combinations of AISC 360, including the column-capacity reduction of Chapter E3, and identifies where the substitution \eqref{eq:h1sub} stops being conservative.
+
+\subsection{Corotational nonlinear solver}
+\label{subsec:corotational}
+
+The linear eigenvalue estimate is checked against a geometrically nonlinear equilibrium path traced with an in-house corotational beam--column element in the spirit of the consistent corotational approach \cite{crisfieldConsistentCorotationalFormulation1990}: internal forces are computed exactly from the chord elongation and the end rotations relative to the current chord (no small-rotation limit), and the tangent stiffness is obtained by numerical differentiation. A load-controlled Newton--Raphson procedure with adaptive stepping traces the equilibrium branch while monitoring the smallest eigenvalue of the tangent stiffness; its zero crossing is interpreted as a bifurcation. The element was verified to give zero force at rest, to reproduce the linear tangent stiffness at the origin to $10^{-9}$, and to match scaled linear deflections at small load to better than 1\%. The same solver is used to trace equilibrium paths of geometrically imperfect frames (Section~\ref{subsec:imperfections}), with the mode-1 imperfection introduced as a stress-free perturbation of the nodal coordinates.
+
+\subsection{Seismic load model}
+\label{subsec:seismic}
+
+Seismic action is represented as a horizontal force distributed along the members, proportional to their permanent weight, with the spectral-coefficient structure of the Peruvian standard E.030 \cite{mvcsE0302019}: zone factor $Z$, soil factor $S$, amplification $C$, and reduction $R$. The fundamental period is estimated by a Rayleigh quotient on the lateral stiffness of the frame itself (not an empirical multi-story formula); for all configurations studied, $T=0.27$--$0.39$ s, which places the response on the constant plateau $C=2.5$ of the design spectrum. Twelve combinations of zone ($Z_2$--$Z_4$), soil ($S_1$--$S_2$), and reduction factor ($R=3,4$; the conservative $R=3$ is an engineering judgment for a rigid-ridge/pinned-base frame without an explicit E.030 category) are evaluated under the combination $D+E$ (permanent loads plus seismic action, without water). Global equilibrium of the seismic load case was verified exact to $10^{-13}$.
+
+\subsection{Verification and mesh convergence}
+\label{subsec:verification}
+
+The linear solver was verified against analytical benchmarks --- simply supported beam deflection and moment, global equilibrium of the gable frame, Euler buckling of a pinned column --- with relative errors between $10^{-7}$ and $10^{-12}$. To rule out implementation-specific assembly errors, the same benchmarks and a complete $D=50$ m frame were independently reconstructed in Pynite, an open-source direct-stiffness library; the comparison (Table~\ref{tab:crossval}) agrees to 0.00--0.04\% including the buckling factor.
+
+\begin{table}[tbp]
+\centering
+\caption{Cross-validation of the in-house solver against an independent direct-stiffness solver (Pynite).}
+\label{tab:crossval}
+\begin{tabular}{lrr}
+\toprule
+Quantity & In-house & Pynite \\
+\midrule
+Simply supported beam deflection (mm) & 91.96875 & 91.96875 \\
+Simply supported beam moment (N$\cdot$m) & 3678.750 & 3678.750 \\
+Euler critical load (N) & 657973.6 & 657974.2 \\
+$D=50$ m frame deflection (mm) & 63.72 & 63.72 \\
+$D=50$ m frame stress (MPa) & 83.36 & 83.33 \\
+$D=50$ m frame $\lambda_{cr}$ & 3.002 & 3.002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mesh convergence of the production frame model was assessed on the reference coupled design of Section~\ref{subsec:designpoint} under the gravity-plus-water combination, with $n_e\in\{2,4,8,16,32,64\}$ elements per segment (Table~\ref{tab:mesh}). The production mesh $n_e=16$ differs from $n_e=64$ by $-0.21$\% in deflection, $+0.06$\% in stress, and $+0.002$\% in buckling factor; $\lambda$ converges monotonically from above. The deflection is sampled at nodes, which explains the coarse-mesh plateau: the Hermite-type element gives near-exact nodal displacements while the true maximum falls between nodes.
+
+\begin{table}[tbp]
+\centering
+\caption{Mesh convergence on the reference coupled design ($D=50$ m, gravity plus water). Deflection sampled at nodes.}
+\label{tab:mesh}
+\begin{tabular}{rrrr}
+\toprule
+$n_e$ per segment & $\delta$ (mm) & $\sigma_{\max}$ (MPa) & $\lambda_{cr}$ \\
+\midrule
+ 2 & 51.162 & 69.816 & 5.4062 \\
+ 4 & 51.162 & 69.608 & 5.3843 \\
+ 8 & 51.162 & 69.504 & 5.3821 \\
+16 & 51.554 & 69.452 & 5.3817 \\
+32 & 51.630 & 69.426 & 5.3816 \\
+64 & 51.661 & 69.413 & 5.3816 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Parametric evidence: the gap between stability approval and interaction compliance}
+\label{sec:parametric}
+
+\subsection{Fixed lightweight section: instability and interaction across the rise range}
+\label{subsec:fixedsection}
+
+Table~\ref{tab:forensic} sweeps the rise of a $D=50$ m frame with a fixed lightweight section ($120\times200$ mm, covering load only) for two support layouts (16 and 11 perimeter supports, i.e., tributary widths of 9.8 and 14.3 m). Two facts stand out. First, the classical arch-action trend: halving the rise from 10 m to 2 m triples the compression and drops $\lambda_{cr}$ below unity --- the configuration is unstable under its reference load, consistent with the instability range implicated in lightweight-roof collapses. Second, and central to this paper: even at the most favorable rise, the interaction index remains far above unity ($U=2.8$--$8.5$ across the table). A section sized by lightness criteria is not marginally inadequate but grossly inadequate once compression and bending are combined --- while a designer reading only $\lambda_{cr}$ at $f=10$ m might conclude the section is ``a factor of 1.7 from buckling.''
+
+\begin{table}[tbp]
+\centering
+\caption{Rise sweep for $D=50$ m with fixed $120\times200$ mm section (covering only): linear buckling factor and interaction index for 16 and 11 perimeter supports.}
+\label{tab:forensic}
+\begin{tabular}{rrrrrr}
+\toprule
+& & \multicolumn{2}{c}{16 supports} & \multicolumn{2}{c}{11 supports} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$f$ (m) & $\alpha$ ($^\circ$) & $\lambda_{cr}$ & $U$ & $\lambda_{cr}$ & $U$ \\
+\midrule
+ 2 &  5.4 & 0.486 & 7.20 & 0.414 & 8.46 \\
+ 3 &  8.1 & 0.716 & 5.22 & 0.609 & 6.14 \\
+ 4 & 10.8 & 0.930 & 4.26 & 0.792 & 5.01 \\
+ 5 & 13.4 & 1.126 & 3.71 & 0.959 & 4.36 \\
+ 6 & 16.0 & 1.301 & 3.36 & 1.107 & 3.95 \\
+ 8 & 20.9 & 1.579 & 2.98 & 1.344 & 3.50 \\
+10 & 25.5 & 1.759 & 2.83 & 1.497 & 3.32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Optimized sections: buckling approves long before interaction}
+\label{subsec:interaction_vs_rise}
+
+Fig.~\ref{fig:interaction_vs_rise} repeats the rise sweep under the full design load (gravity plus water) for the two section depths that the optimization of Section~\ref{sec:results} will produce for $D=50$ m: $h=361$ mm (optimum of the independent-constraint formulation) and $h=413$ mm (optimum of the coupled formulation). Three observations define the design problem:
+\begin{itemize}
+\item the buckling constraint $\lambda_{cr}\ge 3$ is satisfied from $f\approx5.4$ m ($h=361$) and $f\approx3.6$ m ($h=413$) upward --- stability ``approves'' at quite shallow rises;
+\item the interaction constraint is far stricter: the $h=361$ mm section has $U>1$ over the \emph{entire} rise range (minimum $U=1.24$ near $f=10$ m) --- no rise rescues it, the section itself must grow; the $h=413$ mm section reaches $U\le1$ only from $f\approx7.75$ m upward, i.e., $f/D\approx0.155$;
+\item $U(f)$ is non-monotonic, with a minimum at $f\approx9$--$10$ m: beyond it, longer members accumulate self-weight bending faster than compression relief. There is therefore an \emph{adequate rise range} in terms of interaction, not merely a minimum rise.
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/13_interaction_vs_rise.png}
+\caption{Interaction index $U$ and buckling factor $\lambda_{cr}$ as continuous functions of the rise for the two optimized section depths ($D=50$ m, gravity plus water and governing seismic combination). The buckling check approves at much shallower rises than the interaction check; $U(f)$ has an interior minimum.}
+\label{fig:interaction_vs_rise}
+\end{figure}
+
+\section{Optimization framework}
+\label{sec:optimization}
+
+\subsection{Design variables and dual formulations}
+\label{subsec:formulations}
+
+The design variables are $(\alpha, L, L_1, s, b, h)$ with the span closure $D=2L\cos\alpha+L_1$ enforced for each target span $D\in\{30,40,50,60,70\}$ m; $s$ is bounded above by 12 m as a practical frame-spacing limit. The objective is the total steel weight of the roof (all frames over the plan area). Two formulations are compared with identical optimizer settings:
+\begin{itemize}
+\item \textbf{Independent (decoupled) formulation}: $\sigma_{\max}\le\sigma_y/FS$, $\lambda_{cr}\ge FS$, $C_p\le 1/FS$, $\delta\le D/400$;
+\item \textbf{Coupled formulation}: the same four constraints, plus the interaction index $U\le1$ evaluated under \emph{both} gravity-plus-water and the governing seismic combination, plus the seismic stress check, and with the buckling constraint tightened to $\lambda_{cr}\ge FS/0.95$, where 0.95 is a knowledge factor accounting for the difference between linear eigenvalue and nonlinear bifurcation loads (justified in Sections~\ref{subsec:paths} and \ref{subsec:imperfections}).
+\end{itemize}
+
+An algebraic observation anticipates the outcome. If the optimizer drives the buckling constraint to its limit ($\lambda_{cr}=FS$, which weight minimization encourages), substitution \eqref{eq:h1sub} gives
+\begin{equation}
+U \;=\; 1+\frac{8}{9}\frac{M_r}{M_c} \;>\; 1
+\qquad\text{for any } M\neq 0 ,
+\label{eq:algebra}
+\end{equation}
+i.e., \emph{every} weight-driven decoupled optimum of a member that also bends is guaranteed to violate the interaction check --- by an amount governed by the bending utilization, which arch-acting frames keep substantial. The parametric results below show that this violation is not marginal ($U\approx1.4$--$1.5$) and that its magnitude is nearly invariant to the chosen safety level (Section~\ref{subsec:asdlrfd}).
+
+\subsection{Optimizer and meshes}
+\label{subsec:optimizer}
+
+Each optimization couples a global differential-evolution search \cite{stornDifferentialEvolutionSimple1997} (population 22, 120 generations) with local sequential-quadratic-programming refinement under the true constraint set. Analyses inside the optimization loop use $n_e=16$ elements per segment; every reported optimum is re-verified at $n_e=20$, and residual constraint transgressions are within the 1\% mesh-transfer tolerance declared for the project. Robustness to initialization is quantified in Section~\ref{subsec:multistart} with 10 independent random seeds.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Dual optima across the span family: the cost of coupling}
+\label{subsec:family}
+
+Table~\ref{tab:family} reports both optima for each target span, and Fig.~\ref{fig:penalty} plots the resulting penalty curves. The findings generalize the single-span anecdote into a trend:
+\begin{itemize}
+\item \textbf{The decoupled optimum violates interaction at every span}: audited a posteriori, $U=1.54$, $1.53$, $1.52$, $1.46$, $1.36$ for $D=30$--$70$ m under gravity plus water (and $U=1.23$--$1.28$ under the governing seismic case). The violation predicted by \eqref{eq:algebra} is systematic, not specific to one configuration.
+\item \textbf{The weight penalty of coupling decreases with span}: $+20.2$\% ($D=30$), $+19.1$\%, $+17.4$\%, $+15.3$\%, $+13.2$\% ($D=70$). At larger spans, self-weight forces sections with more axial margin ($\lambda_{cr}$ of the decoupled optimum rises from 3.00, active, at $D=30$--$50$ to 3.52, inactive, at $D=70$), which shrinks --- but does not close --- the interaction gap.
+\item \textbf{The coupled optimum is geometrically stable across the family}: $\alpha\approx20$--$22^\circ$ for all spans (versus $14.6$--$19.6^\circ$ decoupled), with an \emph{emergent} buckling factor $\lambda_{cr}\approx5.4$ that is not an active constraint --- it is fixed indirectly by the interaction constraint. The active constraints of every coupled optimum are the interaction index under gravity plus water and the seismic stress.
+\item \textbf{The tributary width sits at its 12 m bound in all ten optima}: the optimizer always wants wider frame spacing, so $s\le12$ m must be read as a practical design constraint, not an interior optimum.
+\item \textbf{The nonlinear knockdown is stable}: the corotational bifurcation load of each coupled optimum is 2.2--4.8\% below the linear eigenvalue, supporting the 0.95 knowledge factor across the family, and the Rayleigh period stays on the spectral plateau throughout ($T=0.27$--$0.39$ s).
+\end{itemize}
+
+\begin{table}[tbp]
+\centering
+\caption{Dual optimization across the span family. Dec.\ = independent (decoupled) formulation; Coup.\ = coupled formulation. $U_R$ and $U_E$ are the interaction indices under gravity plus water and the governing seismic combination; for the decoupled rows they are a posteriori audits.}
+\label{tab:family}
+\small
+\begin{tabular}{rlrrrrrrrrr}
+\toprule
+$D$ (m) & Form. & $\alpha$ ($^\circ$) & $f/D$ & $h$ (mm) & $W$ (t) & $W/A$ (kg/m$^2$) & $\lambda_{cr}$ & $U_R$ & $U_E$ & Penalty \\
+\midrule
+30 & Dec.  & 19.62 & 0.145 & 183 &  35.6 &  50.3 & 3.00 & 1.541 & 1.276 & --- \\
+30 & Coup. & 21.79 & 0.168 & 217 &  42.8 &  60.5 & 5.39 & 1.000 & 0.926 & $+20.2$\% \\
+40 & Dec.  & 17.61 & 0.126 & 265 &  90.7 &  72.2 & 3.00 & 1.530 & 1.279 & --- \\
+40 & Coup. & 21.77 & 0.164 & 309 & 108.0 &  86.0 & 5.45 & 1.000 & 0.958 & $+19.1$\% \\
+50 & Dec.  & 15.58 & 0.109 & 361 & 191.0 &  97.3 & 3.00 & 1.517 & 1.285 & --- \\
+50 & Coup. & 21.06 & 0.152 & 413 & 224.3 & 114.2 & 5.39 & 1.000 & 0.962 & $+17.4$\% \\
+60 & Dec.  & 14.63 & 0.101 & 470 & 356.8 & 126.2 & 3.15 & 1.461 & 1.273 & --- \\
+60 & Coup. & 20.51 & 0.143 & 529 & 411.5 & 145.5 & 5.43 & 1.000 & 0.963 & $+15.3$\% \\
+70 & Dec.  & 15.12 & 0.103 & 590 & 610.8 & 158.7 & 3.52 & 1.360 & 1.233 & --- \\
+70 & Coup. & 20.16 & 0.136 & 655 & 691.5 & 179.7 & 5.52 & 1.000 & 0.962 & $+13.2$\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/11_penalty_vs_span.png}
+\caption{Penalty curves of the coupled formulation versus target span: weight penalty, optimal roof angle, section depth, and the a posteriori interaction index of the decoupled optimum.}
+\label{fig:penalty}
+\end{figure}
+
+\subsection{Design-domain map: the trap band}
+\label{subsec:domainmap}
+
+Fig.~\ref{fig:domainmap} maps the $(\alpha,h)$ plane for $D=50$ m (section width $b=100$ mm, $s=12$ m, $L_1=10.5$ m cut) with the frontier of every constraint superimposed. The region feasible by the independent checks contains a band --- roughly $370$--$490$ mm of section depth, crossing the \emph{entire} $\alpha$ range --- that the interaction and seismic-stress constraints prohibit. This ``trap band'' is not a pathological corner: the decoupled optimum (191 t) falls inside it, exactly at the intersection of the $\sigma=\sigma_{\mathrm{adm}}$ and $\lambda_{cr}=3$ frontiers, which is where weight minimization drives it. The coupled optimum (224 t) sits on the $U=1$ frontier at its minimum-weight point, at the intersection with the seismic stress frontier --- consistent with the active constraints found across the family. The lower boundary of the coupled-feasible region is $U=1$ over the whole practical range; the buckling constraint only governs for $\alpha<13^\circ$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/12_design_domain_map.png}
+\caption{Design-domain map in the $(\alpha,h)$ plane for $D=50$ m: frontiers of the independent checks and of the coupled constraints. The shaded band is feasible by every independent check but prohibited by interaction; markers show the two optima (projected onto the $L_1=10.5$ m cut, which is why the decoupled marker sits marginally below the stress frontier of the cut).}
+\label{fig:domainmap}
+\end{figure}
+
+\subsection{Reference coupled design and its complete verification}
+\label{subsec:designpoint}
+
+The reference design point is the coupled optimum for $D=50$ m: $\alpha=20.7^\circ$ ($f=7.50$ m), $L=21.18$ m, $L_1=10.38$ m, section $100\times414$ mm, $s=12$ m (13 frames), total steel weight 224{,}355 kg ($114.3$ kg/m$^2$ of plan area). Under gravity plus water: $\sigma=69.5$ MPa ($FS=3.60$), $\lambda_{cr}=5.385$ linear and $5.196$ from the corotational solver, $C_p=0.119$, $\delta=51.7$ mm (limit 125 mm), and $U=1.000$ --- the interaction constraint is exactly active. (The independent re-run of the family study reproduces this design to within 0.02\% in weight, a flatness of the optimum quantified in Section~\ref{subsec:multistart}.)
+
+Table~\ref{tab:seismic} completes the seismic verification over the twelve E.030 combinations, with the Rayleigh period $T=0.334$ s and seismic weight $W=242.6$ kN. The seismic stress spans $72.0$--$83.3$ MPa; the worst case ($Z_4$/$S_2$/$R=3$) reaches $\sigma=83.26\,\mathrm{MPa}\approx\sigma_{\mathrm{adm}}$ --- the seismic stress constraint is active, confirming the family-level finding. The buckling factor under $D+E$ is comfortable ($\lambda=7.43$--$7.47$, the water load being absent), and the interaction index stays below unity ($U=0.877$--$0.963$). The two governing conditions therefore split by criterion: \emph{interaction governs under gravity plus water; stress governs under seismic action} --- both active simultaneously at the optimum, which is the signature of a tightly optimized coupled design.
+
+\begin{table}[tbp]
+\centering
+\caption{Seismic verification of the reference coupled design ($D=50$ m): twelve E.030 combinations, $T=0.334$ s (spectral plateau, $C=2.5$).}
+\label{tab:seismic}
+\begin{tabular}{llrrrrr}
+\toprule
+Zone & Soil & $R$ & $k_x=ZSC/R$ & $\sigma$ (MPa) & $\lambda_{cr}$ & $U$ \\
+\midrule
+$Z_2$ & $S_1$ & 3 & 0.208 & 74.48 & 7.469 & 0.895 \\
+$Z_2$ & $S_1$ & 4 & 0.156 & 72.02 & 7.475 & 0.877 \\
+$Z_2$ & $S_2$ & 3 & 0.250 & 76.45 & 7.462 & 0.910 \\
+$Z_2$ & $S_2$ & 4 & 0.188 & 73.50 & 7.472 & 0.888 \\
+$Z_3$ & $S_1$ & 3 & 0.292 & 78.43 & 7.454 & 0.925 \\
+$Z_3$ & $S_1$ & 4 & 0.219 & 74.97 & 7.468 & 0.899 \\
+$Z_3$ & $S_2$ & 3 & 0.335 & 80.50 & 7.443 & 0.941 \\
+$Z_3$ & $S_2$ & 4 & 0.252 & 76.53 & 7.462 & 0.911 \\
+$Z_4$ & $S_1$ & 3 & 0.375 & 82.37 & 7.432 & 0.956 \\
+$Z_4$ & $S_1$ & 4 & 0.281 & 77.93 & 7.456 & 0.921 \\
+$Z_4$ & $S_2$ & 3 & 0.394 & 83.26 & 7.426 & 0.963 \\
+$Z_4$ & $S_2$ & 4 & 0.295 & 78.60 & 7.453 & 0.927 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness to optimizer initialization}
+\label{subsec:multistart}
+
+The coupled optimization for $D=50$ m was repeated with 10 independent random seeds (Fig.~\ref{fig:multistart}). The optima span 224{,}289--224{,}349 kg --- a weight spread of 0.03\% --- with $\alpha=20.7$--$21.2^\circ$, $h=413$--$414$ mm, and $U=1.000$ in every run; all seeds collapse to the plateau by generation 40--60 of 120. The reference design of Section~\ref{subsec:designpoint} lies 0.03\% above the best multi-start weight with a slightly different variable mix, confirming that the optimum is a flat plateau in design space rather than a sharp point: the reported optimum is robust to optimizer initialization, and small geometric deviations within the plateau are weight-neutral.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/14_multistart_convergence.png}
+\caption{Convergence histories of the coupled optimization for 10 random seeds ($D=50$ m): all runs reach a 0.03\%-wide weight plateau.}
+\label{fig:multistart}
+\end{figure}
+
+\subsection{Buckling modes and nonlinear equilibrium paths}
+\label{subsec:paths}
+
+Fig.~\ref{fig:modes} shows the first three buckling modes of the reference design and of a shallow control configuration ($f=2$ m). The reference design buckles in an antisymmetric sway mode of the arch at $\lambda_1=5.382$, with good modal separation ($\lambda_2=11.54$, a factor of 2.1; $\lambda_3=21.59$) --- consistent with the simple-bifurcation behavior found by the nonlinear solver, with no nearly coincident modes that would complicate the nonlinear analysis. The shallow control is qualitatively different: $\lambda_1=0.486$ (unstable under its reference load) with a second mode almost equally critical ($\lambda_2=1.035$), reinforcing the instability narrative of shallow configurations.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/15_buckling_modes.png}
+\caption{First three linear buckling modes: reference coupled design (top; $\lambda_1=5.38$, antisymmetric) and shallow control $f=2$ m (bottom; $\lambda_1=0.49$ with $\lambda_2=1.03$ nearly critical).}
+\label{fig:modes}
+\end{figure}
+
+Fig.~\ref{fig:paths} shows the corotational equilibrium paths. The reference design follows a stable branch up to a bifurcation at $\lambda=5.19$, 3.5\% below the linear eigenvalue --- the mechanism is bifurcation of a stiff, stable primary path, not the snap-through of a limit-point system. The shallow control, by contrast, loses stability at $\lambda=0.45$--$0.49$, in agreement with the fixed-section sweep of Table~\ref{tab:forensic}.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/17_equilibrium_paths.png}
+\caption{Nonlinear equilibrium paths (corotational solver): reference coupled design (bifurcation at $\lambda=5.19$ vs.\ linear $\lambda_{cr}=5.38$) and shallow control $f=2$ m.}
+\label{fig:paths}
+\end{figure}
+
+\subsection{Sensitivity to geometric imperfections}
+\label{subsec:imperfections}
+
+The equilibrium path of the reference design was retraced with a stress-free mode-1 geometric imperfection of amplitude $e_0\in\{L_f/2000,\,L_f/1000,\,L_f/500\}$, where $L_f$ is the developed frame length (Table~\ref{tab:imperfections}, Fig.~\ref{fig:imperfections}). The response is \emph{non-monotonic}: within the standard erection tolerance ($e_0\le L_f/1000=21$ mm), the imperfection smooths the bifurcation and the critical load \emph{rises} slightly toward the linear value (knockdown factors 0.990 and 0.998 versus 0.965 for the perfect geometry) --- the post-buckling behavior is stable/supercritical, the antithesis of the imperfection-sensitive snap-through reported for continuously curved shallow arches at small scales \cite{sahmaniIsogeometricFiniteElement2026,sahmaniUnifiedNonlocalSurface2025}. Only at twice the tolerance ($L_f/500=42$ mm) does a genuine limit point appear, with knockdown 0.904.
+
+Two consequences follow. First, the 0.95 knowledge factor used in the coupled formulation envelopes the perfect geometry \emph{and} the whole standard-tolerance range, but it must be stated as \emph{conditional on the $L/1000$ erection tolerance}; a frame erected (or degraded) beyond it exits the verified envelope --- which connects directly to the forensic motivation, where construction quality and maintenance were implicated. This supports the broader trend of moving imperfections from a posterior verification into the optimization loop itself, as in recent performance-based frameworks for steel members \cite{tuncaPerformancebasedDesignOptimization2026}. Second, a numerical caution worth recording: under load control, a limit point can manifest as a branch jump between converged steps and be misread as a stable path; it was detected here by monitoring the deflection ratio between steps and refined with fine stepping until the tangent-stiffness eigenvalue stagnated at the limit load.
+
+\begin{table}[tbp]
+\centering
+\caption{Mode-1 imperfection sensitivity of the reference coupled design (linear $\lambda_{cr}=5.382$).}
+\label{tab:imperfections}
+\begin{tabular}{lrrl}
+\toprule
+Case & $e_0$ (mm) & $\lambda_{crit}$ & Nature of critical point \\
+\midrule
+Perfect geometry & 0 & 5.193 & bifurcation \\
+$e_0=L_f/2000$ & 10.6 & 5.329 & smoothed (eigenvalue crossing) \\
+$e_0=L_f/1000$ & 21.2 & 5.369 & smoothed (eigenvalue crossing) \\
+$e_0=L_f/500$ & 42.4 & 4.866 & limit point \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/16_imperfection_sensitivity.png}
+\caption{Imperfect equilibrium paths and knockdown factors: non-monotonic sensitivity, with stable post-buckling within the erection tolerance and a genuine limit point at twice the tolerance.}
+\label{fig:imperfections}
+\end{figure}
+
+\subsection{ASD/LRFD anchoring and the level-invariance of the trap}
+\label{subsec:asdlrfd}
+
+The global-$FS$ framework is a methodological choice, so all ten optima of Table~\ref{tab:family} were re-evaluated with the actual AISC 360 machinery: nominal column capacity by Chapter E3 (with the elastic buckling stress taken from the system eigenvalue under the factored combination, inelastic transition included), $M_n$ by Section F11, ASD combinations ($D+R$, $D+0.7E$, $\Omega=1.67$) and LRFD combinations ($1.2D+1.6R$, $1.2D+1.0E$, $\phi=0.90$) built exactly in the solver. Table~\ref{tab:asdlrfd} summarizes the outcome, which anchors the study to code practice in three steps:
+
+\begin{table}[tbp]
+\centering
+\caption{Re-evaluation of all optima under actual ASD and LRFD provisions (governing case over both combinations).}
+\label{tab:asdlrfd}
+\begin{tabular}{rlrrr}
+\toprule
+$D$ (m) & Formulation & $U$ (global $FS$) & $U_{\mathrm{ASD}}$ & $U_{\mathrm{LRFD}}$ \\
+\midrule
+30 & Decoupled & 1.541 & 0.936 & 0.821 \\
+30 & Coupled   & 1.000 & 0.600 & 0.513 \\
+40 & Decoupled & 1.530 & 0.930 & 0.813 \\
+40 & Coupled   & 1.000 & 0.600 & 0.512 \\
+50 & Decoupled & 1.517 & 0.922 & 0.802 \\
+50 & Coupled   & 1.000 & 0.600 & 0.514 \\
+60 & Decoupled & 1.461 & 0.888 & 0.766 \\
+60 & Coupled   & 1.000 & 0.600 & 0.514 \\
+70 & Decoupled & 1.360 & 0.824 & 0.706 \\
+70 & Coupled   & 1.000 & 0.599 & 0.513 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{enumerate}
+\item \textbf{Honest placement of the violation.} Under actual code minima, the decoupled optima \emph{comply} ($U_{\mathrm{ASD}}=0.82$--$0.94$, $U_{\mathrm{LRFD}}=0.71$--$0.82$): the $U\approx1.5$ violation is relative to the project's target level $FS=3$, not to the AISC minimum. The coupled optima carry a uniform $\approx$40\% code margin ($U_{\mathrm{ASD}}\approx0.60$) across the family.
+\item \textbf{The trap is level-invariant.} Re-running the dual optimization at the ASD level itself ($FS_t=1.67$) reproduces the phenomenon at that level: the decoupled optimum drives $\lambda_{cr}$ to $1.67$ (active) and again violates interaction at its own level ($U=1.47$ at the $1.67$ level; $U_{\mathrm{ASD}}=1.61$), with a magnitude nearly identical to the $FS=3$ case --- exactly as \eqref{eq:algebra} predicts, since the violation depends on the bending utilization, not on the level. Tightening the safety level does not close the trap; only the coupled constraint does.
+\item \textbf{A warning for coupled optimization near code minima.} The coupled optimum at the $1.67$ level, feasible according to substitution \eqref{eq:h1sub}, \emph{fails} the exact ASD check by 8\% ($U_{\mathrm{ASD}}=1.084$): the substitution $P_r/P_c=FS/\lambda_{cr}$ omits the elastic-buckling knockdown of Chapter E3 ($P_c=0.877\,P_{cr}/\Omega<P_{cr}/1.67$ in this range). At $FS=3$ the substitution is comfortably conservative ($U_{\mathrm{ASD}}\approx0.60\ll1$), but at levels close to the code minimum the coupled constraint must be formulated with the E3 capacity, not the raw eigenvalue.
+\end{enumerate}
+
+\subsection{Sensitivity to purlin spacing}
+\label{subsec:lb}
+
+The baseline assumes purlin spacing $L_b=1.5$ m, below the F11 threshold where lateral--torsional buckling is inactive ($M_n=M_p$). Table~\ref{tab:lb} varies $L_b$ on the reference design. From $L_b=3$ m the inelastic LTB regime of F11 activates and $M_n$ drops by 1.5--4.3\%; because the reference design sits \emph{exactly} on $U=1.000$, any reduction of $M_n$ pushes it out of compliance ($U=1.007$--$1.020$), even though the reduction itself is small. This is another instance of the central message: on a tightly optimized coupled design, parameters conventionally handled as post-checks (here, the unbraced length) belong \emph{inside} the coupled constraint set --- or must be fixed constructively (purlins at $\le2$ m) before optimization.
+
+\begin{table}[tbp]
+\centering
+\caption{Purlin-spacing sensitivity of the reference coupled design (AISC F11).}
+\label{tab:lb}
+\begin{tabular}{rlrrr}
+\toprule
+$L_b$ (m) & LTB regime & $M_n/M_p$ & $U$ (gravity+water) & $U$ (seismic) \\
+\midrule
+1.5 & yielding governs & 1.000 & 1.000 & 0.963 \\
+3.0 & inelastic LTB & 0.985 & 1.007 & 0.971 \\
+4.5 & inelastic LTB & 0.971 & 1.013 & 0.979 \\
+6.0 & inelastic LTB & 0.957 & 1.020 & 0.988 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Design recommendations}
+\label{sec:recommendations}
+
+The parametric family, the domain map, and the robustness studies condense into the following quantitative recommendations for shallow steel gable frames with restrained supports:
+
+\begin{enumerate}
+\item \textbf{Treat axial--flexural interaction as an optimization constraint, never as a post-check.} Weight-driven optimization against independent stress and buckling limits lands in the trap band by construction (Eq.~\eqref{eq:algebra}): in this study, $U=1.36$--$1.54$ across spans of 30--70 m, requiring 13--20\% additional steel to repair. The trap is invariant to the safety level (Section~\ref{subsec:asdlrfd}): tightening $FS$ reproduces the violation at the new level.
+\item \textbf{Respect a minimum rise.} For the reference span with a slender rectangular section, coupled feasibility requires $f/D\gtrsim0.155$; across the optimized family the coupled rise ratio was $f/D=0.136$--$0.168$ ($\alpha\approx20$--$22^\circ$). Note that interaction defines an \emph{adequate rise range}, not just a minimum: beyond $f\approx0.19D$, self-weight bending raises $U$ again.
+\item \textbf{Near code-minimum safety levels, build the interaction constraint with the Chapter E3 capacity}, not the raw system eigenvalue: the eigenvalue substitution is conservative at high target levels but becomes 8\% non-conservative at the ASD level (Section~\ref{subsec:asdlrfd}).
+\item \textbf{Include the unbraced length in the coupled constraint set} (or fix purlin spacing constructively at $\le2$ m): a 1.5\% capacity reduction from LTB suffices to break compliance of a design optimized to $U=1.000$ (Section~\ref{subsec:lb}). This sensitivity to bracing is consistent with forensic findings in which members buckled precisely where specified bracing had been omitted \cite{martinCollapseTwoSteel2018}.
+\item \textbf{Use the 0.95 linear-to-nonlinear knockdown only within the erection tolerance.} The factor envelopes perfect geometry and mode-1 imperfections up to $L/1000$; at twice the tolerance the mechanism changes to a limit point with knockdown 0.904 (Section~\ref{subsec:imperfections}). Construction quality control is therefore part of the stability verification, not separate from it.
+\item \textbf{Declare frame spacing as a practical constraint.} All ten optima saturated the $s\le12$ m bound: the optimizer always trades more tributary width for section efficiency, so the spacing limit chosen for constructive reasons directly shapes the optimum.
+\end{enumerate}
+
+\section{Limitations}
+\label{sec:limitations}
+
+The study is a verified computational investigation of a planar radial slice; it does not model the three-dimensional roof (perimeter ring buckling, out-of-plane bracing, diaphragm action, torsion of the complete roof). The productive kinematic engine is the $C^1$ cubic spline element (equivalent to Hermite via B\'ezier extraction); higher-order B-splines were used only in verification. Seismic action is a pseudo-static E.030 representation with Rayleigh period --- reasonable for a single-level, plateau-period structure, but not a modal spectral analysis; $R=3$ is an engineering judgment for a system without an explicit code category. The interaction framework at the baseline level uses the declared substitution \eqref{eq:h1sub}, anchored to actual ASD/LRFD provisions in Section~\ref{subsec:asdlrfd}. The purlin spacing $L_b=1.5$ m and $C_b=1.0$ are stated assumptions (with $L_b$ sensitivity quantified). Connections, corrosion, fatigue, drainage obstruction, and asymmetric ponding are outside scope; the motivating collapse is used as motivation only, not reconstructed, since as-built data are unavailable. These limitations do not affect the comparative core of the paper --- both formulations share the same verified model and assumptions --- but they do mean the reported configurations are representative numerical design points, not construction-ready designs.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+Span optimization of shallow steel gable frames was studied with a verified $C^1$ spline-based frame model, a corotational nonlinear solver, code-based seismic loading, and a hybrid global--local optimizer, comparing formulations with independent versus coupled constraint sets over target spans of 30--70 m. The main conclusions are:
+
+\begin{enumerate}
+\item Optimization against independent stress and buckling constraints produces designs that violate the AISC H1 axial--flexural interaction index at every span studied ($U=1.36$--$1.54$). The violation is guaranteed algebraically whenever the buckling constraint is active and the member bends, and it is nearly invariant to the chosen safety level.
+\item Enforcing the interaction constraint costs 13--20\% additional steel, with the penalty decreasing with span as self-weight forces axial margin. The coupled optimum is geometrically stable across the family ($\alpha\approx20$--$22^\circ$, emergent $\lambda_{cr}\approx5.4$) and robust to optimizer initialization (0.03\% weight spread over 10 seeds).
+\item In the design domain, the region feasible by independent checks contains a wide trap band prohibited by interaction, crossing the entire practical range of roof angles; weight minimization drives the decoupled design into it deterministically.
+\item At the coupled optimum, two constraints are simultaneously active under different load cases --- interaction under gravity plus water, stress under seismic action --- so neither the gravity nor the seismic case can be relegated to a post-check.
+\item The nonlinear analysis supports a 0.95 knockdown on the linear buckling factor, verified for mode-1 imperfections up to the $L/1000$ erection tolerance; beyond it the mechanism changes to a limit point (knockdown 0.90 at $L/500$), tying stability verification to construction quality control.
+\item On a design optimized to an active interaction constraint, secondary parameters (unbraced length, frame spacing) can no longer be treated as benign post-checks: a 1.5\% capacity reduction breaks compliance. Coupled optimization moves the burden of proof --- everything that reduces capacity belongs inside the constraint set.
+\end{enumerate}
+
+Future work includes extending the model to the three-dimensional roof system with perimeter-ring and bracing behavior, formal P--$\Delta$/B1--B2 code verification, modal spectral seismic analysis, and validation against an instrumented or forensically documented roof structure.
+
+\section*{Data availability}
+The scripts, datasets, figures, and manuscript source that support the findings of this study are openly available in the GitHub repository \texttt{https://github.com/invTecEdXXI/gable-frame-coupled-optimization}; an archived, citable version will be deposited in Zenodo.
+
+\section*{Acknowledgments}
+The authors thank Universidad Nacional Pedro Ruiz Gallo for institutional support of this research.
+
+\printbibliography
+
+\end{document}

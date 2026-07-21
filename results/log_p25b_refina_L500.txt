@@ -1,0 +1,17 @@
+==========================================================================
+P2.5b -- refinamiento del punto limite, e0=Lf/500=42.4 mm
+==========================================================================
+lambda_lineal (perfecta) = 5.3819
+pasos convergidos: 25; alcanzo 5.2: False
+ultimos pasos (lambda, flecha mm, eigmin):
+   4.79250      987.45   2.4399e+03
+   4.83475     1119.34   1.5586e+03
+   4.86221     1321.95   5.1959e+02
+   4.86444     1366.61   3.1927e+02
+   4.86517     1389.79   2.1813e+02
+   4.86564     1414.69   1.1179e+02
+   4.86579     1433.12   3.4876e+01
+   4.86581     1437.35   1.7424e+01
+  [punto limite por no-convergencia del paso minimo]
+
+RESULTADO: lambda_lim(Lf/500) = 4.8658  knockdown = 0.9041  (<0.95: el factor NO cubre Lf/500)

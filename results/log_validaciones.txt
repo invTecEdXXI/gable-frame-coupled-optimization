@@ -1,0 +1,51 @@
+================================================================
+VERIFICACION DEL NUCLEO B-SPLINE / IGA
+================================================================
+
+[a] Particion de la unidad  (sum N_i(xi) = 1):
+    p=3:  error maximo = 2.22e-16
+    p=4:  error maximo = 2.22e-16
+    p=5:  error maximo = 2.22e-16
+
+[b] Viga biapoyada L=10.0 m, seccion 0.2x0.05 m, q=294.30 N/m
+    I = 2.083333e-06 m^4,  EI = 4.1667e+05 N.m^2
+    Flecha analitica w_max = 5qL^4/384EI = 91.968750 mm
+
+     p  n_ctrl     w_mid (mm)    error rel.
+     3       4      73.575000      2.00e-01
+     3       8      91.939320      3.20e-04
+     3      16      91.968106      7.00e-06
+     3      32      91.968724      2.83e-07
+     4       5      91.968750      3.02e-16
+     4       8      91.968750      1.66e-15
+     4      16      91.968750      2.96e-14
+     4      32      91.968750      4.91e-13
+     5       6      91.968750      3.02e-16
+     5       8      91.968750      3.02e-16
+     5      16      91.968750      2.31e-14
+     5      32      91.968750      6.15e-13
+
+  -> el campo cuartico exacto se reproduce a maquina con p>=3.
+
+================================================================
+VALIDACION DEL SOLVER DE PORTICO  (Track B)
+================================================================
+
+[1] Viga biapoyada recta L=10 m, seccion 0.2x0.05 (rodillo):
+    flecha:  num=91.96875 mm   exacta=91.96875 mm   err=2.90e-12
+    M_max :  num=3678.750 N.m      exacta=3678.750 N.m   err=3.95e-12
+
+[2] Gable articulado-articulado: empuje horizontal H
+    comparacion con arco triarticulado equivalente H~qD^2/(8 f)
+    D=14.392 m,  flecha geom f=3.000 m,  W_total=53994.2 N
+    Reaccion vertical total = 53994.2 N  (debe ~= W=53994.2)
+    Empuje horizontal FE  H = 32143.6 N
+    Arco parabolico (ref) H = 29125.7 N  (orden de magnitud)
+
+[3] Mismo gable: articulado (arco) vs rodillo (viga)
+    articulado (arco): flecha=1.001 mm,  sigma_max=7.79 MPa
+    rodillo (viga)   : flecha=82.216 mm,  sigma_max=70.82 MPa
+    -> el empuje reduce flecha x82.1 y tension x9.1
+
+[4] Pandeo: columna vertical biarticulada bajo carga axial P
+    P_cr numerico = 657974.2 N   Euler pi^2EI/L^2 = 657973.6 N   err=8.44e-07

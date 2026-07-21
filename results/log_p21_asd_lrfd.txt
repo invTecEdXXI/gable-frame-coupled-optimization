@@ -1,0 +1,37 @@
+==============================================================================
+(1) RE-EVALUACION ASD/LRFD DE LOS 10 OPTIMOS DE P1.1
+==============================================================================
+Pn por AISC E3 (Fe del autovalor del sistema, transicion inelastica incluida);
+Mn por F11 (Cb=1). ASD: D+R, D+0.7E, Omega=1.67. LRFD: 1.2D+1.6R, 1.2D+1.0E, phi=0.90.
+
+   D  formulacion |  U_FS3 |  U_ASD  ok? | U_LRFD  ok?
+------------------------------------------------------------
+  30  desacoplada |  1.541 |  0.936   si |  0.821   si
+  30     acoplada |  1.000 |  0.600   si |  0.513   si
+  40  desacoplada |  1.530 |  0.930   si |  0.813   si
+  40     acoplada |  1.000 |  0.599   si |  0.512   si
+  50  desacoplada |  1.517 |  0.922   si |  0.802   si
+  50     acoplada |  1.000 |  0.600   si |  0.514   si
+  60  desacoplada |  1.461 |  0.888   si |  0.766   si
+  60     acoplada |  1.000 |  0.600   si |  0.514   si
+  70  desacoplada |  1.360 |  0.824   si |  0.706   si
+  70     acoplada |  1.000 |  0.599   si |  0.513   si
+
+CSV: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\resultados\p21_asd_lrfd.csv
+
+==============================================================================
+(2) INVARIANCIA DE NIVEL: optimizacion dual en D=50 m con FS_t=1.67 (nivel ASD)
+==============================================================================
+Argumento algebraico: si el optimo desacoplado activa lambda=FS_t y el miembro
+critico carga momento, U = FS_t/lambda + (8/9)Mr/Mc = 1 + (8/9)Mr/Mc > 1
+POR CONSTRUCCION, independiente del nivel FS_t. Verificacion numerica:
+
+  [DESACOPLADA @ FS_t=1.67] alpha=20.47 deg  seccion 100x266 mm  s=12.00  peso=143,732 kg
+    sigma=127.93 MPa (adm 149.7)  lam=1.671 (min 1.67)  U@FS_t: agua=1.468 sismo=1.195
+    evaluacion ASD normativa (E3+Omega): U_ASD=1.608 >1 VIOLA
+
+  [ACOPLADA @ FS_t=1.67] alpha=22.30 deg  seccion 100x306 mm  s=12.00  peso=167,885 kg
+    sigma=109.02 MPa (adm 149.7)  lam=2.795 (min 1.67)  U@FS_t: agua=1.000 sismo=0.937
+    evaluacion ASD normativa (E3+Omega): U_ASD=1.084 >1 VIOLA
+
+FIN.

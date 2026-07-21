@@ -1,0 +1,21 @@
+==========================================================================
+(1) BARRIDO FORENSE EXTENDIDO -- D=50, L1=8, 120x200, cobertura sola
+    (mismas corridas que log_forense_estabilidad.txt + sigma y U nuevos)
+==========================================================================
+  f(m)  alpha |  lam16   sig16    U16 |  lam11   sig11    U11
+     2    5.4 |   0.49   166.3   7.20 |   0.41   195.4   8.46
+     3    8.1 |   0.72   159.5   5.22 |   0.61   187.4   6.14
+     4   10.8 |   0.93   156.8   4.26 |   0.79   184.2   5.01
+     5   13.4 |   1.13   155.9   3.71 |   0.96   183.2   4.36
+     6   15.9 |   1.30   156.1   3.36 |   1.11   183.4   3.95
+     8   20.9 |   1.58   158.3   2.98 |   1.34   185.9   3.50
+    10   25.5 |   1.76   162.6   2.83 |   1.50   191.0   3.32
+  CSV: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\resultados\p13_forense_U.csv
+
+==========================================================================
+(2) U(H1), sigma y lambda vs PERALTE -- secciones optimas P1.1 (b=100, s=12, L1=10.5, D+agua y D+E)
+==========================================================================
+  h=361 mm: U_max minimo=1.240 en f=10.0 m; U>1 EN TODO el rango de peralte
+  h=413 mm: U_max minimo=0.967 en f=8.8 m; U<=1 desde f=7.75 m (f/D=0.155)
+  CSV: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\resultados\p13_interaccion_vs_f.csv
+  Figura: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\figuras\13_interaction_vs_rise.png

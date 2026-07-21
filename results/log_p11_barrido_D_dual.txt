@@ -1,0 +1,153 @@
+==============================================================================
+P1.1 -- BARRIDO DE OPTIMIZACION DUAL SOBRE LA LUZ D (desacoplada vs acoplada)
+==============================================================================
+D objetivo: ['30', '40', '50', '60', '70'] m | receta comun: DE(seed=7, maxiter=120, popsize=22, ne=16) + SLSQP + verif ne=20
+Criterios comunes: sigma_adm=83.3 MPa, Cp<=0.333, flecha<=D/400, agua=5 cm, cobertura=12.0 kg/m2
+Solo acoplada: lambda>= 3.158 (FS/0.95), H1<=1 en D+agua y D+E (k=0.3938), sigma_sismo<=adm. Desacoplada: lambda>= 3.0, sin H1/sismo.
+
+------------------------------------------------------------------------------
+D = 30 m
+------------------------------------------------------------------------------
+  [SLSQP aplicado; margen minimo restricciones propias = +0.0001]
+
+  [DESACOPLADA] D=30 m:
+    alpha=19.62 deg (rise=4.35 m)  L=12.94  L1=5.62  seccion 100x183 mm  s=12.00 m
+    peso = 35,566 kg  (50.3 kg/m2 de planta)
+    D+agua : sigma= 83.32 MPa  lam= 3.001  Cp=0.118  flecha=  49.8 mm (lim 75)
+             H1: Pr/Pc=1.000 Mr/Mc=0.609 U=1.541
+    D+E    : sigma= 93.90 MPa  U=1.276
+    restricciones activas (margen<2%): sigma,lambda
+    AUDITORIA acoplada del optimo desacoplado: U_agua=1.541  U_sismo=1.276  sigma_sismo/adm=1.127  -> VIOLA la interaccion
+  [SLSQP descartado (se usa DE); margen minimo = +0.0001]
+
+  [ACOPLADA] D=30 m:
+    alpha=21.79 deg (rise=5.04 m)  L=13.58  L1=4.78  seccion 100x217 mm  s=12.00 m
+    peso = 42,751 kg  (60.5 kg/m2 de planta)
+    D+agua : sigma= 67.64 MPa  lam= 5.386  Cp=0.037  flecha=  39.4 mm (lim 75)
+             H1: Pr/Pc=0.557 Mr/Mc=0.498 U=1.000
+    D+E    : sigma= 78.98 MPa  U=0.926
+    restricciones activas (margen<2%): H1_agua
+    no lineal (A3): lam_bif=5.125 vs lineal=5.386 (-4.8%)  OK >=FS
+    periodo Rayleigh T=0.270 s (meseta C=2.5 valida (T<Tp))
+
+  >> PENALIZACION DEL ACOPLAMIENTO en D=30: peso 35,566 -> 42,751 kg (+20.2%) | alpha 19.6 -> 21.8 deg | canto 183 -> 217 mm | U del desacoplado = 1.54
+
+------------------------------------------------------------------------------
+D = 40 m
+------------------------------------------------------------------------------
+  [SLSQP descartado (se usa DE); margen minimo restricciones propias = +0.0001]
+
+  [DESACOPLADA] D=40 m:
+    alpha=17.61 deg (rise=5.04 m)  L=16.67  L1=8.21  seccion 100x265 mm  s=12.00 m
+    peso = 90,676 kg  (72.2 kg/m2 de planta)
+    D+agua : sigma= 83.32 MPa  lam= 3.001  Cp=0.177  flecha=  57.1 mm (lim 100)
+             H1: Pr/Pc=1.000 Mr/Mc=0.597 U=1.530
+    D+E    : sigma= 92.32 MPa  U=1.279
+    restricciones activas (margen<2%): sigma,lambda
+    AUDITORIA acoplada del optimo desacoplado: U_agua=1.530  U_sismo=1.279  sigma_sismo/adm=1.108  -> VIOLA la interaccion
+  [SLSQP descartado (se usa DE); margen minimo = +0.0000]
+
+  [ACOPLADA] D=40 m:
+    alpha=21.77 deg (rise=6.55 m)  L=17.67  L1=7.19  seccion 100x309 mm  s=12.00 m
+    peso = 108,032 kg  (86.0 kg/m2 de planta)
+    D+agua : sigma= 69.26 MPa  lam= 5.449  Cp=0.066  flecha=  48.7 mm (lim 100)
+             H1: Pr/Pc=0.551 Mr/Mc=0.506 U=1.000
+    D+E    : sigma= 83.19 MPa  U=0.958
+    restricciones activas (margen<2%): H1_agua,sigma_sismo
+    no lineal (A3): lam_bif=5.215 vs lineal=5.449 (-4.3%)  OK >=FS
+    periodo Rayleigh T=0.316 s (meseta C=2.5 valida (T<Tp))
+
+  >> PENALIZACION DEL ACOPLAMIENTO en D=40: peso 90,676 -> 108,032 kg (+19.1%) | alpha 17.6 -> 21.8 deg | canto 265 -> 309 mm | U del desacoplado = 1.53
+
+------------------------------------------------------------------------------
+D = 50 m
+------------------------------------------------------------------------------
+  [SLSQP aplicado; margen minimo restricciones propias = +0.0001]
+
+  [DESACOPLADA] D=50 m:
+    alpha=15.58 deg (rise=5.45 m)  L=20.30  L1=10.89  seccion 100x361 mm  s=12.00 m
+    peso = 191,026 kg  (97.3 kg/m2 de planta)
+    D+agua : sigma= 83.33 MPa  lam= 3.003  Cp=0.217  flecha=  62.8 mm (lim 125)
+             H1: Pr/Pc=0.999 Mr/Mc=0.582 U=1.517
+    D+E    : sigma= 90.72 MPa  U=1.284
+    restricciones activas (margen<2%): sigma,lambda
+    AUDITORIA acoplada del optimo desacoplado: U_agua=1.517  U_sismo=1.284  sigma_sismo/adm=1.089  -> VIOLA la interaccion
+  [SLSQP aplicado; margen minimo = -0.0006]
+
+  [ACOPLADA] D=50 m:
+    alpha=21.06 deg (rise=7.59 m)  L=21.13  L1=10.57  seccion 100x413 mm  s=12.00 m
+    peso = 224,312 kg  (114.2 kg/m2 de planta)
+    D+agua : sigma= 69.46 MPa  lam= 5.389  Cp=0.128  flecha=  50.9 mm (lim 125)
+             H1: Pr/Pc=0.557 Mr/Mc=0.499 U=1.000
+    D+E    : sigma= 83.39 MPa  U=0.962
+    restricciones activas (margen<2%): H1_agua,sigma_sismo
+    no lineal (A3): lam_bif=5.207 vs lineal=5.389 (-3.4%)  OK >=FS
+    periodo Rayleigh T=0.343 s (meseta C=2.5 valida (T<Tp))
+
+  >> PENALIZACION DEL ACOPLAMIENTO en D=50: peso 191,026 -> 224,312 kg (+17.4%) | alpha 15.6 -> 21.1 deg | canto 361 -> 413 mm | U del desacoplado = 1.52
+
+------------------------------------------------------------------------------
+D = 60 m
+------------------------------------------------------------------------------
+  [SLSQP descartado (se usa DE); margen minimo restricciones propias = +0.0001]
+
+  [DESACOPLADA] D=60 m:
+    alpha=14.63 deg (rise=6.05 m)  L=23.97  L1=13.61  seccion 100x470 mm  s=12.00 m
+    peso = 356,806 kg  (126.2 kg/m2 de planta)
+    D+agua : sigma= 83.32 MPa  lam= 3.151  Cp=0.239  flecha=  68.5 mm (lim 150)
+             H1: Pr/Pc=0.952 Mr/Mc=0.573 U=1.461
+    D+E    : sigma= 90.71 MPa  U=1.273
+    restricciones activas (margen<2%): sigma
+    AUDITORIA acoplada del optimo desacoplado: U_agua=1.461  U_sismo=1.273  sigma_sismo/adm=1.088  -> VIOLA la interaccion
+  [SLSQP aplicado; margen minimo = -0.0010]
+
+  [ACOPLADA] D=60 m:
+    alpha=20.51 deg (rise=8.57 m)  L=24.46  L1=14.18  seccion 100x529 mm  s=12.00 m
+    peso = 411,462 kg  (145.5 kg/m2 de planta)
+    D+agua : sigma= 70.78 MPa  lam= 5.428  Cp=0.198  flecha=  51.9 mm (lim 150)
+             H1: Pr/Pc=0.553 Mr/Mc=0.503 U=1.000
+    D+E    : sigma= 83.41 MPa  U=0.963
+    restricciones activas (margen<2%): H1_agua,sigma_sismo
+    no lineal (A3): lam_bif=5.280 vs lineal=5.429 (-2.7%)  OK >=FS
+    periodo Rayleigh T=0.366 s (meseta C=2.5 valida (T<Tp))
+
+  >> PENALIZACION DEL ACOPLAMIENTO en D=60: peso 356,806 -> 411,462 kg (+15.3%) | alpha 14.6 -> 20.5 deg | canto 470 -> 529 mm | U del desacoplado = 1.46
+
+------------------------------------------------------------------------------
+D = 70 m
+------------------------------------------------------------------------------
+  [SLSQP aplicado; margen minimo restricciones propias = +0.0001]
+
+  [DESACOPLADA] D=70 m:
+    alpha=15.12 deg (rise=7.23 m)  L=27.71  L1=16.50  seccion 100x590 mm  s=12.00 m
+    peso = 610,771 kg  (158.7 kg/m2 de planta)
+    D+agua : sigma= 83.32 MPa  lam= 3.523  Cp=0.261  flecha=  73.4 mm (lim 175)
+             H1: Pr/Pc=0.851 Mr/Mc=0.572 U=1.360
+    D+E    : sigma= 92.20 MPa  U=1.233
+    restricciones activas (margen<2%): sigma
+    AUDITORIA acoplada del optimo desacoplado: U_agua=1.360  U_sismo=1.233  sigma_sismo/adm=1.106  -> VIOLA la interaccion
+  [SLSQP aplicado; margen minimo = -0.0013]
+
+  [ACOPLADA] D=70 m:
+    alpha=20.16 deg (rise=9.54 m)  L=27.67  L1=18.04  seccion 100x655 mm  s=12.00 m
+    peso = 691,534 kg  (179.7 kg/m2 de planta)
+    D+agua : sigma= 72.72 MPa  lam= 5.519  Cp=0.274  flecha=  52.2 mm (lim 175)
+             H1: Pr/Pc=0.544 Mr/Mc=0.513 U=1.000
+    D+E    : sigma= 83.44 MPa  U=0.962
+    restricciones activas (margen<2%): H1_agua,sigma_sismo
+    no lineal (A3): lam_bif=5.395 vs lineal=5.519 (-2.2%)  OK >=FS
+    periodo Rayleigh T=0.389 s (meseta C=2.5 valida (T<Tp))
+
+  >> PENALIZACION DEL ACOPLAMIENTO en D=70: peso 610,771 -> 691,534 kg (+13.2%) | alpha 15.1 -> 20.2 deg | canto 590 -> 655 mm | U del desacoplado = 1.36
+
+==============================================================================
+RESUMEN -- penalizacion de la interaccion acoplada vs la luz D
+==============================================================================
+ D(m)  W_desac(kg)   W_acop(kg)   dW(%)  a_des  a_aco  h_des  h_aco  U_audit
+   30       35,566       42,751    20.2   19.6   21.8    183    217     1.54
+   40       90,676      108,032    19.1   17.6   21.8    265    309     1.53
+   50      191,026      224,312    17.4   15.6   21.1    361    413     1.52
+   60      356,806      411,462    15.3   14.6   20.5    470    529     1.46
+   70      610,771      691,534    13.2   15.1   20.2    590    655     1.36
+
+CSV escrito: G:\vigasBs2025\INV2025DIANAFCO\disenioJun2026\resultados\p11_barrido_D_dual.csv

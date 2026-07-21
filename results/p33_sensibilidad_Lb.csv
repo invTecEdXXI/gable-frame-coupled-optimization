@@ -1,0 +1,5 @@
+Lb_m,param,regimen,Mn_kNm,Mn_sobre_Mp,U_agua,U_sismo
+1.5,62.1,no aplica LTB (Lb*d/t^2 <= 0.08E/Fy): gobierna fluencia,1071.22,1.0,1.0,0.9626
+3.0,124.2,LTB inelastico (F11-2),1055.13,0.985,1.0067,0.9711
+4.5,186.3,LTB inelastico (F11-2),1039.94,0.9708,1.0133,0.9794
+6.0,248.4,LTB inelastico (F11-2),1024.75,0.9566,1.02,0.9879
